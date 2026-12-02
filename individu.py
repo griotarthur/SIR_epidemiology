@@ -1,12 +1,19 @@
 class Individu :
     """
     La classe Individu qui a 3 attributs : 
+    Individu(etat, age, localisation) pour innitier.
+
+    Attributs :
     - etat (str) =  la condition de l'individu S, I ou R,
-    -  age = la catégorie d'age de l'invidus (enfant, adulte, vieux),
+    - age (str) = la catégorie d'age de l'invidus (enfant, adulte, vieux),
     - localisations (dict) = contient les localisation de l'individu à différents horraires généraliser journee et soir.
+
+    Méthode :
+    - obj.change_etat(etat:[]) pour changer l'etat de l'indivus.
+    - obj.get_time_localisation(time:str)
     """
 
-    def __init__(self, etat:str, age:str, localisations:dict) :
+    def __init__(self, etat:str, age:str='adulte', localisations:dict={'journee':'travail', 'soir':'maison'}) :
         self.set_etat(etat)
         self.set_age(age)
         self.set_localisations(localisations)
@@ -18,7 +25,7 @@ class Individu :
     def get_age(self):
         return self.__age
 
-    def get_localisation(self):
+    def get_localisations(self):
         return self.__localisations
 
     def get_changement_autorise(self):
@@ -32,7 +39,8 @@ class Individu :
             raise ValueError("Mauvaise valeur d'etat : S, I ou R.")
 
     def set_age(self, age:str):
-        self.__age = age
+        if age in {'enfant', 'adulte', 'vieux'}:
+            self.__age = age
 
     def set_localisations(self, localisations:dict):
         # if localisations.keys() not in ['journee', 'soir']
@@ -43,7 +51,7 @@ class Individu :
                                       'I':'R',
                                       'R':'S'}
 
-    def get_localisation(self, time:str):
+    def get_time_localisation(self, time:str):
         """Méthode qui permet de savoir ou se trouve cette individu à cette heure."""
         return self.get_localisation()[time]
     
