@@ -5,10 +5,12 @@ class Individu :
     -  age = la catégorie d'age de l'invidus (enfant, adulte, vieux),
     - localisations (dict) = contient les localisation de l'individu à différents horraires généraliser journee et soir.
     """
+
     def __init__(self, etat:str, age:str, localisations:dict) :
         self.set_etat(etat)
         self.set_age(age)
         self.set_localisations(localisations)
+        self.set_changement_autorise()
 
     def get_etat(self):
         return self.__etat
@@ -17,19 +19,36 @@ class Individu :
         return self.__age
 
     def get_localisation(self):
-        return self.__localisation
-    
-    def get_localisation(self, time:str):
-        return self.get_localisation()[time]
+        return self.__localisations
+
+    def get_changement_autorise(self):
+        return self.__changement_autorise
 
     def set_etat(self, etat:str):
         if etat in {'S', 'I', 'R'}:
+            self.get_etat()
             self.__etat = etat
         else :
             raise ValueError("Mauvaise valeur d'etat : S, I ou R.")
 
-    def set_localisations(self, localisations:dict):
-        self.__localisations = localisations
-
     def set_age(self, age:str):
         self.__age = age
+
+    def set_localisations(self, localisations:dict):
+        # if localisations.keys() not in ['journee', 'soir']
+        self.__localisations = localisations
+
+    def set_changement_autorise(self):
+        self.__changement_autorise = {'S':'I',
+                                      'I':'R',
+                                      'R':'S'}
+
+    def get_localisation(self, time:str):
+        """Méthode qui permet de savoir ou se trouve cette individu à cette heure."""
+        return self.get_localisation()[time]
+    
+    def change_etat(self, etat:str):
+        if self.get_changement_autorise()[self.get_etat()] == etat:
+            self.set_etat(etat)
+        else :
+            raise ValueError("Changement d'etat non autorise: S -> I -> R -> S.")
