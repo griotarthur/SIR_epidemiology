@@ -62,7 +62,7 @@ class Individu :
 
     def get_time_localisation(self, time:str):
         """Méthode qui permet de savoir ou se trouve cette individu à cette heure."""
-        return self.get_localisation()[time]
+        return self.get_localisations()[time]
     
     def change_etat(self, etat:str):
         if self.get_changement_autorise()[self.get_etat()] == etat:
