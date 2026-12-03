@@ -13,7 +13,7 @@ individu.py
 - age (['enfant', 'adulte', 'vieux'], publique = la catégorie d'age de l'invidus (enfant, adulte, vieux),
 - localisations (dict), privée = contient les localisation de l'individu à différents horraires généraliser journee et soir.
 
-#### Méthode :
+#### Méthodes :
 - obj.get_id() pour récupéré l'id de l'individu.
 - obj.get_etat() pour récupéré l'état de l'individu.
 - obj.get_age() pour récupéré l'age de l'individu.
@@ -25,21 +25,21 @@ individu.py
 parametres.py
 
 #### Attributs :
-#### Méthode :
+#### Méthodes :
 
 ### PopulationInitiale
 #### Fichier : 
 parametres.py
 
 #### Attributs :
-#### Méthode :
+#### Méthodes :
 
 ### ModelSIR
 #### Fichier : 
 modele_sir.py
 
 #### Attributs :
-#### Méthode :
+#### Méthodes :
 
 ### Simulation
 #### Fichier : 
