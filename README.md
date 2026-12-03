@@ -1,4 +1,4 @@
-# Création d'un modèle SIR d'épdémiologie
+# Création d'un modèle SIR d'épidémiologie
 
 ## Organisation du répertoire
 
