@@ -12,11 +12,11 @@ class ParametresSIR :
 
     ##PARAMETRER GENERAUX##
 
-   # Population étudiée (ensemble population France )
-    population: int = 68_000_000
+   # Population étudiée - 100 puis 1000 individus
+    population: int = 100
 
     # Nombre initial d'individus infectieux
-    infectes_initiaux: int = 100
+    infectes_initiaux: int = 10 # A voir ?
 
     # Nombre initial d'individus rétablis
     retablis_initiaux: int = 0
