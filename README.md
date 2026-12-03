@@ -8,7 +8,7 @@
 individu.py
 
 #### Attributs :
-- id (int), publique = le numéro d'identité de l'individu qui permettra de le suivre dans le dataframe.
+- id (int), publique = le numéro d'identité de l'individu.
 - etat (str), publique =  la condition de l'individu S, I ou R,
 - age (['enfant', 'adulte', 'vieux'], publique = la catégorie d'age de l'invidus (enfant, adulte, vieux),
 - localisations (dict), privée = contient les localisation de l'individu à différents horraires généraliser journee et soir.
