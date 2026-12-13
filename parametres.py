@@ -112,7 +112,7 @@ class ParametresSIR :
         self.taux_retablissement = 1.0 / self.duree_contagiosite
 
         # Taux de transmission : β = R0 × γ
-        self.taux_transmission = self.nombre_reproduction_base * self.taux_retablissement
+        self.taux_transmission = self.R0 * self.taux_retablissement
 
 
 
