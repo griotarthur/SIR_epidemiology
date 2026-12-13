@@ -1,7 +1,7 @@
 # Création d'un modèle SIR d'épidémiologie
 ## Liens externes
-**Réunions**[https://docs.google.com/document/d/1nt-ltPyRoZp920EfF1ZMp07TOaS8EwfZasWBFxTv-iI/edit?usp=sharing]
-**Gantt**[https://docs.google.com/spreadsheets/d/1gI4p-wyIKbUX9fJi0Y9vos0e0LvBxNgdA1CdX33eNV0/edit?usp=sharing]
+[**Réunions**](https://docs.google.com/document/d/1nt-ltPyRoZp920EfF1ZMp07TOaS8EwfZasWBFxTv-iI/edit?usp=sharing)
+[**Gantt**](https://docs.google.com/spreadsheets/d/1gI4p-wyIKbUX9fJi0Y9vos0e0LvBxNgdA1CdX33eNV0/edit?usp=sharing)
 
 ## Organisation du répertoire
 
