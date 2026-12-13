@@ -47,10 +47,14 @@ class Individu :
     def set_age(self, age:str):
         if age in {'enfant', 'adulte', 'vieux'}:
             self.__age = age
+        else :
+            raise ValueError("Age invalide: enfant, adulte, vieux")
 
     def set_localisations(self, localisations:dict):
-        # if localisations.keys() not in ['journee', 'soir']
-        self.__localisations = localisations
+        if localisations.keys() == {'journee', 'soir'}:
+            self.__localisations = localisations
+        else :
+            raise ValueError("Localisation invalide: journee, soir")
 
     def set_changement_autorise(self):
         self.__changement_autorise = {'S':'I',
@@ -62,7 +66,10 @@ class Individu :
 
     def get_time_localisation(self, time:str):
         """Méthode qui permet de savoir ou se trouve cette individu à cette heure."""
-        return self.get_localisations()[time]
+        if time in self.get_localisations().keys():
+            return self.get_localisations()[time]
+        else :
+            raise ValueError("Localisation invalide: journee, soir")
     
     def change_etat(self, etat:str):
         if self.get_changement_autorise()[self.get_etat()] == etat:
