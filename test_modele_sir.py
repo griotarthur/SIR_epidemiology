@@ -48,7 +48,8 @@ def test_probabilite_infection():
 
 def test_population_constante():
     """Teste si la population totale reste constante après application de la méthode etape"""
-    modele1.etape()
+    for _ in range(10):
+        modele1.etape()
     nb_total = modele1.compter()["S"] + modele1.compter()["I"] + modele1.compter()["R"]
     assert nb_total == 100
 
