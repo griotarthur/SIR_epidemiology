@@ -49,7 +49,7 @@ class Individu :
         else :
             self.__id_localisations = id_localisations
         self.set_changement_autorise()
-        self.__mask = mask
+        self.set_mask(mask)
 
     def get_etat(self):
         return self.__etat
@@ -68,7 +68,7 @@ class Individu :
 
     def get_id_localisations(self, localisation:str):
         """Méthode qui permet de connaitre les lieux d'habitation de l'individu."""
-        if localisation in self.__id_localisations().keys():
+        if localisation in self.__id_localisations.keys():
             return self.__id_localisations[localisation]
         else : 
             raise ValueError(f"Le lieux : {localisation}, n'a pas été définit dans le dictionnaire de localisations à l'inititation ({self.__id_localisations().keys()}).")
@@ -77,6 +77,12 @@ class Individu :
         """Donne True si l'individu porte un masque sinon False."""
         return self.__mask
 
+    def set_mask(self, port=bool):
+        if type(port) == bool:
+            self.__mask = port
+        else:
+            raise ValueError("Le port du masque doit être un booléen : True ou False.")
+        
     def set_etat(self, etat:str):
         if etat in {'S', 'E', 'I', 'R'}:
             self.__etat = etat
@@ -128,7 +134,7 @@ class Individu :
         - True = change toutes les localisations de l'emploi du temps avec 'foyer',
         - False = rend à l'individus spn emploi du temps d'origine enrefistré dans l'attribut true_localisations,
         - lieux (str) = remplace le lieux dans l'emploi du temps par 'foyer'."""
-        new_localisations = self.get_localisations.copy()
+        new_localisations = self.get_localisations().copy()
         if etat != None : 
             if etat : #  Quarantine = True
                 for time in self.get_localisations().keys():
