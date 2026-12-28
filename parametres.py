@@ -60,7 +60,27 @@ class ParametresSIR :
     taux_retablissement: Optional[float] = field(init=False)
 
     # Taux de guérison quotidien
-    taux_guerison: Optional[float] = field(init=False)
+    taux_guerison: Optional[float] = field(init=False, default=None)
+    
+    # Taux d'incubation (passage E -> I)
+    taux_incubation: Optional[float] = field(init=False)
+
+    ## AGES (valeurs à vérifier) ##
+    proportions_ages: dict = field(default_factory=lambda: {'enfant': 0.2, 'adulte': 0.6, 'vieux': 0.2})
+    # Multiplicateur du taux de transmission (1.0 = neutre)
+    facteurs_ages: dict = field(default_factory=lambda: {'enfant': 1.0, 'adulte': 1.0, 'vieux': 1.0})
+
+    ## LIEUX (valeurs à vérifier) ##
+    nb_lieux: dict = field(default_factory=lambda: {'foyer': 40, 'ecole': 1, 'travail': 1, 'commerces': 1})
+
+    ## PREVENTIONS (0 / False = désactivée) ##
+    couverture_vaccinale: float = 0.0
+    efficacite_vaccin: float = 0.5      # à convenir
+    proportion_masques: float = 0.0
+    efficacite_masque: float = 0.3      # à convenir
+    proba_isolement: float = 0.0
+    fermeture_ecoles: bool = False
+    lieux_fermes: tuple = ()
 
     #---
 
@@ -105,6 +125,20 @@ class ParametresSIR :
 
         if self.R0 <= 0:
             raise ValueError("R0 doit être positif.")
+        
+        
+        self.taux_incubation = 1.0 / self.duree_incubation
+
+        for nom in ('couverture_vaccinale', 'efficacite_vaccin', 'proportion_masques',
+                    'efficacite_masque', 'proba_isolement'):
+            if not 0 <= getattr(self, nom) <= 1:
+                raise ValueError(f"{nom} doit être entre 0 et 1.")
+
+        if abs(sum(self.proportions_ages.values()) - 1) > 1e-9:
+            raise ValueError("La somme des proportions d'âges doit valoir 1.")
+
+        if any(n < 1 for n in self.nb_lieux.values()):
+            raise ValueError("Il faut au moins un lieu de chaque type.")
 
 
  
@@ -113,6 +147,12 @@ class ParametresSIR :
 
         # Taux de transmission : β = R0 × γ
         self.taux_transmission = self.R0 * self.taux_retablissement
+
+        if not 0 <= self.taux_transmission <= 1:
+            raise ValueError("Le taux de transmission doit être entre 0 et 1.")
+
+        if not 0 <= self.taux_retablissement <= 1:
+            raise ValueError("Le taux de rétablissement doit être entre 0 et 1.")
 
 
 
@@ -153,4 +193,9 @@ class PopulationInitiale :
 
         if self.nb_susceptibles_initiaux < 0:
             raise ValueError("Les effectifs dépassent la population.")
+
+        # Effectifs par âge (le reste de l'arrondi va aux adultes)
+        self.effectifs_ages = {age: int(self.population * p)
+                               for age, p in parametres.proportions_ages.items()}
+        self.effectifs_ages['adulte'] += self.population - sum(self.effectifs_ages.values())
 
