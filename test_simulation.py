@@ -37,7 +37,7 @@ def test_population():
     modele1 = modele_sir.ModeleSIR(liste_individu, parametre1)
     simulation1= simulation.Simulation(modele1)
     simulation1.lancer_simulation(15)
-    total = simulation1.historique["S"][16] + simulation1.historique["I"][16] + simulation1.historique["R"][16]
+    total = simulation1.historique["S"][15] + simulation1.historique["I"][15] + simulation1.historique["R"][15]
     assert total == simulation1.population_totale
 
 
