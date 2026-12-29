@@ -1,4 +1,5 @@
 # from parametres import etat_cycle
+import random
 
 class Individu :
     """
@@ -24,7 +25,8 @@ class Individu :
     - obj.get_id_localisations(localisation) pour récupéré l'id du lieux associé à l'individus, None si aucune id.
     - obj.change_etat(etat:['S', 'E', 'I', 'R']) pour changer l'etat de l'indivus.
     - obj.get_time_localisation(time:str) : pour récupéré l'id entière "lieux_id" (ex:foyer_122) sous forme de string du lieux associé à l'individus, ValueError si manquante.
-    - obj.immunize() qui vaccine l'individus le rendant résistant (R).
+    - obj.immunize(filte:dict) qui vaccine l'individu S le rendant résistant (R), avec une chance correspondant aux taux donné pour son âge dans le filtre. 
+                                ex: filtre = {"enfant": 0.5, "adulte":0.2}, aura 50% de chance de vacciné un individu enfant S. 
     - obj.quarantaine(etat:bool=None, lieux:str=None) Change l'emploi du temps de l'individu en fonction de si il est en quarantaine ou non.
         Si un etat (bool) est donnée :
                     - True = change toutes les localisations de l'emploi du temps avec 'foyer',
@@ -125,9 +127,16 @@ class Individu :
         else :
             raise ValueError("Changement d'etat non autorise: S -> E -> I -> R -> S.")
 
-    def immunize(self):
-        """Vaccine l'individus le rendant résistant (R)."""
-        self.set_etat('R')
+    def immunize(self, filtre:dict):
+        """Vaccine l'individus si il est S et le filtre l'autorsie, le rendant résistant R.
+        Parametres
+        ----------
+            filtre (dict) : spécifie le taux de vaccination des individu d'un certain âge. Si un âge n'est pas décrit il ne sera pas vacciné.
+            """
+        age = self.get_age() 
+        if self.get_etat() == "S" and age in filtre.keys():
+            if random.random() <= filtre[age] :
+                self.set_etat("R")
 
     def quarantaine(self, etat:bool = None, localisation:str = None):
         """Change l'emploi du temps de l'individu en fonction de si il est en quarantaine ou non.
