@@ -71,7 +71,7 @@ class Individu :
         if localisation in self.__id_localisations.keys():
             return self.__id_localisations[localisation]
         else : 
-            raise ValueError(f"Le lieux : {localisation}, n'a pas été définit dans le dictionnaire de localisations à l'inititation ({self.__id_localisations().keys()}).")
+            raise ValueError(f"Le lieux : {localisation}, n'a pas été définit dans le dictionnaire de localisations à l'inititation ({self.__id_localisations.keys()}).")
 
     def get_mask(self):
         """Donne True si l'individu porte un masque sinon False."""
