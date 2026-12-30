@@ -35,14 +35,18 @@ class Individu :
         - lieux (str) = remplace le lieux dans l'emploi du temps par 'foyer'.
     """
 
-    def __init__(self, id:int, etat:str, age:str, localisations:dict, mask:bool=False, 
+    def __init__(self, id:int, etat:str, age:str="adulte", localisations:dict=None, mask:bool=False, 
                  id_foyer:int = None, id_travail:int =None, id_commerces:int = None, id_ecole:int =None,
                  id_localisations:dict = None) :
+        if localisations is None:
+            localisations = {"journee": "foyer", "soir": "foyer"}
+            if id_foyer is None:
+                id_foyer = id
         self.set_id(id)
         self.set_etat(etat)
         self.set_age(age)
         self.set_localisations(localisations)
-        self.__true_localisations = localisations
+        self.__true_localisations = localisations.copy()
         if id_localisations == None :
             self.__id_localisations = {"foyer" : id_foyer,
                                     "travail" : id_travail,
@@ -98,7 +102,7 @@ class Individu :
             raise ValueError("L'âge doit être : enfant, adulte oyu vieux.")
 
     def set_localisations(self, localisations:dict):
-        self.__localisations = localisations
+        self.__localisations = localisations.copy()
 
     def set_changement_autorise(self):
         self.__changement_autorise = {'S':'E',
@@ -127,7 +131,7 @@ class Individu :
         else :
             raise ValueError("Changement d'etat non autorise: S -> E -> I -> R -> S.")
 
-    def immunize(self, filtre:dict):
+    def immunize(self, filtre:dict, rng=None):
         """Vaccine l'individus si il est S et le filtre l'autorsie, le rendant résistant R.
         Parametres
         ----------
@@ -135,7 +139,7 @@ class Individu :
             """
         age = self.get_age() 
         if self.get_etat() == "S" and age in filtre.keys():
-            if random.random() <= filtre[age] :
+            if (rng or random).random() < filtre[age] :
                 self.set_etat("R")
 
     def quarantaine(self, etat:bool = None, localisation:str = None):
@@ -151,7 +155,7 @@ class Individu :
                 self.set_localisations(new_localisations)   
 
             else : #  Quarantine = False
-                self.set_localisations(self.__true_localisations)
+                self.set_localisations(self.__true_localisations.copy())
 
         elif localisation != None :
             for time, lieux in self.get_localisations().items():
