@@ -1,12 +1,11 @@
-import matplotlib.pyplot as plt
 
 class Simulation:
     """
-    Classe permettant de lancer et de suivre une simulation SIR.
+    Classe permettant de lancer et de suivre une simulation SEIR.
 
     Attributs :
     - modele : instance de la classe ModeleSIR
-    - historique : dictionnaire contenant les effectifs S, I et R
+    - historique : dictionnaire contenant les effectifs S, E, I et R
       à chaque étape.
     - population_totale : nombre initial d'individus.
     """
@@ -15,7 +14,7 @@ class Simulation:
     def __init__(self, modele):
         self.modele = modele # objet ModeleSIR
         self.population_totale = len(modele.individus)
-        self.historique = {'S': [], 'I': [], 'R': []} # Effectifs par classe au cours du temps
+        self.historique = {'S': [], 'E': [], 'I': [], 'R': [], 'D':[]} # Effectifs par classe au cours du temps
         self.enregistrer_etat() # Enregistrement de l'étape 0
 
 
@@ -32,15 +31,17 @@ class Simulation:
             raise ValueError("La taille de la population n'est plus la même.")
 
         self.historique['S'].append(comptes['S'])
+        self.historique['E'].append(comptes['E'])
         self.historique['I'].append(comptes['I'])
         self.historique['R'].append(comptes['R'])
+        self.historique['D'].append(comptes['D'])
 
 
     def lancer_simulation(self, nb_etapes):
         """
         Fait évoluer le modèle pendant un nombre donné d'étapes.
         
-        A chaque étape le modèle évolue, les effectifs S, I, R 
+        A chaque étape le modèle évolue, les effectifs S, E, I, R, D
         sont compté et enregistrés.
         
         Renvoie l'historique des évolution du modèle.
@@ -57,21 +58,24 @@ class Simulation:
 
     def afficher_resultats(self, k=None, output=None):
         """
-        Evolution de la répartition des classes S, I, R dans le temps
+        Evolution de la répartition des classes S, E, I, R dans le temps
         """
 
+        import matplotlib.pyplot as plt
         fig, axs = plt.subplots()
         axs.stackplot(
-            range(len(self.historique['S'])),
+            [i * self.modele.parametres.pas_temps for i in range(len(self.historique['S']))],
             self.historique['I'],
+            self.historique['E'],
             self.historique['S'],
             self.historique['R'],
-            colors=['red', 'yellow', 'green'],
-            labels=['Infecté', 'Sensible', 'Résistant']
+            self.historique['D'],
+            colors=['red', 'orange', 'yellow', 'green', 'grey'],
+            labels=['Infectieux', 'Exposé', 'Sensible', 'Rétabli', 'Mort']
         )
         axs.set_xlabel('Temps en jour')
         axs.set_ylabel("Nombre d'individus")
-        axs.set_title("Évolution de l'épidémie - Modèle SIR")
+        axs.set_title("Évolution de l'épidémie - Modèle SEIR")
         axs.legend(loc='center left', bbox_to_anchor=(1, 0.5))
         plt.tight_layout()
         if output is not None:

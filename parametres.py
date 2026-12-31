@@ -1,5 +1,5 @@
 """
-Paramètre du modèle SIR
+Paramètres du modèle SEIR
 
 Sources : Santé publique France, Grippenet
 
@@ -13,18 +13,23 @@ class ParametresSIR :
     ##PARAMETRER GENERAUX##
 
    # Population étudiée - 100 puis 1000 individus
-    population: int = 100
+    population: int = 1200
 
     # Nombre initial d'individus infectieux
-    infectes_initiaux: int = 10 # A voir ?
+    infectes_initiaux: int = 100 # A voir ?
 
     # Nombre initial d'individus rétablis
     retablis_initiaux: int = 0
 
-    # Nombre initial de personnes susceptibles.
-    succeptibles_initiaux = ( population - infectes_initiaux - retablis_initiaux)
+    # Nombre initial de personnes exposées.
+    exposes_initiaux: int = 0
 
     # ---
+
+    # Nombre initial de personnes susceptibles.
+    @property
+    def succeptibles_initiaux(self):
+        return self.population - self.infectes_initiaux - self.retablis_initiaux - self.exposes_initiaux
 
     ##GESTION DU TEMPS SIMULATION##
 
@@ -56,11 +61,15 @@ class ParametresSIR :
     # Taux de transmission
     taux_transmission: Optional[float] = field(init=False)
 
+    # Taux de mortalité
+    taux_mortalite: Optional[float] = field(init=False)
+
     # Taux de rétablissement
     taux_retablissement: Optional[float] = field(init=False)
 
     # Taux de guérison quotidien
     taux_guerison: Optional[float] = field(init=False, default=None)
+    taux_fin_immunite: Optional[float] = field(init=False, default=None)
     
     # Taux d'incubation (passage E -> I)
     taux_incubation: Optional[float] = field(init=False)
@@ -71,7 +80,7 @@ class ParametresSIR :
     facteurs_ages: dict = field(default_factory=lambda: {'enfant': 1.0, 'adulte': 1.0, 'vieux': 1.0})
 
     ## LIEUX (valeurs à vérifier) ##
-    nb_lieux: dict = field(default_factory=lambda: {'foyer': 40, 'ecole': 1, 'travail': 1, 'commerces': 1})
+    nb_lieux: dict = field(default_factory=lambda: {'foyer': 200, 'ecole': 4, 'travail': 6, 'commerces': 1})
 
     ## PREVENTIONS (0 / False = désactivée) ##
     couverture_vaccinale: float = 0.0
@@ -93,12 +102,16 @@ class ParametresSIR :
     # Durée moyennedes symptômes (jours)
     # Sources SPF : 5-10 jours
     duree_symptomes: float = 7.0
+    duree_immunite: Optional[float] = None  # None : immunité durable
 
  #__________________________________________
 
     # Erreur levée si conditions suivantes non respectées :
     def __post_init__(self):
 
+        if any(type(n) is not int for n in (self.population, self.infectes_initiaux,
+                                             self.retablis_initiaux, self.exposes_initiaux)):
+            raise ValueError("Les effectifs doivent être des entiers.")
         if self.population <= 0:
             raise ValueError("La population doit être positive.")
 
@@ -108,7 +121,10 @@ class ParametresSIR :
         if self.retablis_initiaux < 0:
             raise ValueError("Le nombre de rétablis doit être positif.")
 
-        if self.infectes_initiaux + self.retablis_initiaux > self.population:
+        if self.exposes_initiaux < 0:
+            raise ValueError("Le nombre d’exposés doit être positif.")
+
+        if self.infectes_initiaux + self.retablis_initiaux + self.exposes_initiaux > self.population:
             raise ValueError("Conditions initiales incompatibles.")
 
         if self.pas_temps <= 0:
@@ -123,10 +139,14 @@ class ParametresSIR :
         if self.duree_symptomes <= 0:
             raise ValueError("La durée des symptômes doit être positive.")
 
-        if self.R0 <= 0:
+        if self.R0 < 0:
             raise ValueError("R0 doit être positif.")
         
         
+        if self.duree_immunite is not None and self.duree_immunite <= 0:
+            raise ValueError("La durée d'immunite doit être positive.")
+
+        self.taux_fin_immunite = (1.0 / self.duree_immunite if self.duree_immunite is not None else 0.0)
         self.taux_incubation = 1.0 / self.duree_incubation
 
         for nom in ('couverture_vaccinale', 'efficacite_vaccin', 'proportion_masques',
@@ -134,25 +154,32 @@ class ParametresSIR :
             if not 0 <= getattr(self, nom) <= 1:
                 raise ValueError(f"{nom} doit être entre 0 et 1.")
 
+        if any(v < 0 for v in self.proportions_ages.values()) or set(self.proportions_ages) != {"enfant", "adulte", "vieux"}:
+            raise ValueError("Proportions d’âges invalides.")
+        if any(v < 0 for v in self.facteurs_ages.values()):
+            raise ValueError("Les facteurs d’âges doivent être positifs.")
         if abs(sum(self.proportions_ages.values()) - 1) > 1e-9:
             raise ValueError("La somme des proportions d'âges doit valoir 1.")
 
-        if any(n < 1 for n in self.nb_lieux.values()):
+        if not {"foyer", "ecole", "travail"} <= self.nb_lieux.keys() or any(type(n) is not int or n < 1 for n in self.nb_lieux.values()):
             raise ValueError("Il faut au moins un lieu de chaque type.")
 
 
  
         # Taux de rétablissement : γ = 1 / durée contagiosité
         self.taux_retablissement = 1.0 / self.duree_contagiosite
+        self.taux_guerison = self.taux_retablissement
 
-        # Taux de transmission : β = R0 × γ
-        self.taux_transmission = self.R0 * self.taux_retablissement
+        # Taux de mortalité mu
+        probabilite_mortalite = min(1-self.taux_retablissement, 0.02)
+        self.taux_mortalite = (probabilite_mortalite / (1 - probabilite_mortalite)* self.taux_guerison)
 
-        if not 0 <= self.taux_transmission <= 1:
-            raise ValueError("Le taux de transmission doit être entre 0 et 1.")
+        # Taux de transmission : β = R0 × (γ+mu)
+        self.taux_transmission = self.R0 * (self.taux_retablissement + self.taux_mortalite)
 
-        if not 0 <= self.taux_retablissement <= 1:
-            raise ValueError("Le taux de rétablissement doit être entre 0 et 1.")
+
+
+        # Les taux sont des risques par jour, convertis en probabilités à chaque pas.
 
 
 
@@ -166,6 +193,7 @@ class PopulationInitiale :
 
         # Récupération des paramètres du modèle SIR
         self.population = parametres.population
+        self.exposes_initiaux = parametres.exposes_initiaux
 
         # Possibilité de modifier les effectifs initiaux
         self.infectes_initiaux = (
@@ -180,11 +208,16 @@ class PopulationInitiale :
             else retablis_initiaux
         )
 
+        for valeur, nom in ((self.infectes_initiaux, "d'infectés"), (self.retablis_initiaux, "de rétablis")):
+            if type(valeur) is not int:
+                raise ValueError(f"Le nombre {nom} doit être un entier.")
+
         # Calcul du nombre initial de susceptibles
         self.nb_susceptibles_initiaux = (
             self.population
             - self.infectes_initiaux
             - self.retablis_initiaux
+            - self.exposes_initiaux
         )
 
         # Vérification des effectifs

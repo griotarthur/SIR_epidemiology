@@ -1,27 +1,25 @@
-"""
-Le script initialisant le modele et lançant la simulation avant d'effectuer une visualisation.
-"""
-import random
-from individu import Individu
-from parametres import PopulationInitiale, ParametresSIR
-from modele_sir import *
+import sys
+import subprocess
+
+try:
+    import matplotlib.pyplot as plt
+except ModuleNotFoundError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "matplotlib"])
+    import matplotlib.pyplot as plt
+
+
+"""Lance la simulation SEIR et affiche les résultats."""
+from parametres import ParametresSIR
+from modele_sir import construire_modele
 from simulation import Simulation
 
-# Initialisation du système
-para = ParametresSIR()
-pop_para = PopulationInitiale(parametres=para)
-pop = ['S' for _ in range(pop_para.nb_susceptibles_initiaux)]
-pop += ['R' for _ in range(pop_para.retablis_initiaux)]
-pop += ['I' for _ in range(pop_para.infectes_initiaux)]
-# On véréifie que les proportions sont respecté
-random.shuffle(pop)
-indivus_initiaux = []
-for i, etat in enumerate(pop):
-    indivus_initiaux.append(Individu(id=i, 
-                                     etat=etat))
-model = ModeleSIR(individus=indivus_initiaux,
-                  parametres=para)
-#  Lancement de la simulation
-sim = Simulation(model)
-sim.lancer_simulation(nb_etapes=90) #90 jours = 3 mois = 1 saison
-sim.afficher_resultats()
+
+def main():
+    para = ParametresSIR()
+    sim = Simulation(construire_modele(para, graine=42))
+    sim.lancer_simulation(nb_etapes=90)
+    sim.afficher_resultats()
+
+
+if __name__ == "__main__":
+    main()
