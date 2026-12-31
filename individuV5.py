@@ -94,8 +94,8 @@ class Individu :
             self.__etat = etat
         elif etat == 'D':
             self.__etat = etat
-            self.quarantaine(etat=True)
-            self.__true_localisations = self.get_localisations().copy()
+            # self.quarantaine(etat=True)
+            # self.__true_localisations = self.get_localisations().copy()
         else :
             raise ValueError("Mauvaise valeur d'etat : S, E, I ou R.")
 

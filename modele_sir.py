@@ -90,7 +90,7 @@ class ModeleSIR:
                 etat = ind.get_etat()
                 
                 if etat == "S":
-                    facteur = getattr(p, "facteurs_ages", {}).get(ind.get_age(), 1.0)
+                    facteur = getattr(p, "facteurs_transmission_ages", {}).get(ind.get_age(), 1.0)
                     proba = self.probabilite_infection(infectiosite, len(groupe), duree,
                                                        ind.get_mask(), facteur)
                     suivant = "E"
@@ -98,7 +98,8 @@ class ModeleSIR:
                     proba = -math.expm1(-p.taux_incubation * duree)
                     suivant = "I"
                 elif etat == "I":
-                    proba = -math.expm1(-(p.taux_retablissement + p.taux_mortalite) * duree)
+                    facteur = getattr(p, "facteurs_mortalite_ages", {}).get(ind.get_age(), 1.0)
+                    proba = -math.expm1(-(p.taux_retablissement + p.taux_mortalite*facteur) * duree)
                     # suivant = "R"
                 elif etat == "R" and getattr(p, "duree_immunite", None) is not None:
                     proba = -math.expm1(-duree / p.duree_immunite)
@@ -112,10 +113,6 @@ class ModeleSIR:
                     elif etat == "I":
                         suivant = "D"
                     changements.append((ind, suivant))
-                # elif etat == "I" and chance < -math.expm1(-p.taux_retablissement * duree):
-                #     changements.append((ind, "R"))
-                # elif etat == "I" and chance <  -math.expm1(-p.taux_retablissement * duree) + -math.expm1(-p.taux_mortalite * duree):
-                #     changements.append((ind, "D"))
                                      
         for ind, suivant in changements:
             ind.change_etat(suivant)

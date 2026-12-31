@@ -16,7 +16,7 @@ class ParametresSIR :
     population: int = 1200
 
     # Nombre initial d'individus infectieux
-    infectes_initiaux: int = 100 # A voir ?
+    infectes_initiaux: int = 20 # A voir ?
 
     # Nombre initial d'individus rétablis
     retablis_initiaux: int = 0
@@ -56,7 +56,7 @@ class ParametresSIR :
     # Nombre de reproduction de base
     # Valeur indicative à calibrer selon la souche et la saison.
     #Sentinelles/BEH : R0 ≈ 1,3  (saisonnière), 1.5 à 1.7 pour forte épidemie type H1N1
-    R0: float = 1.3
+    R0: float = 1.7
 
     # Taux de transmission
     taux_transmission: Optional[float] = field(init=False)
@@ -76,8 +76,10 @@ class ParametresSIR :
 
     ## AGES (valeurs à vérifier) ##
     proportions_ages: dict = field(default_factory=lambda: {'enfant': 0.2, 'adulte': 0.6, 'vieux': 0.2})
+
     # Multiplicateur du taux de transmission (1.0 = neutre)
-    facteurs_ages: dict = field(default_factory=lambda: {'enfant': 1.0, 'adulte': 1.0, 'vieux': 1.0})
+    facteurs_transmission_ages: dict = field(default_factory=lambda: {'enfant': 1.4, 'adulte': 1.0, 'vieux': 1.2})
+    facteurs_mortalite_ages: dict = field(default_factory=lambda: {'enfant': 0.1, 'adulte': 0.8, 'vieux': 3.8})
 
     ## LIEUX (valeurs à vérifier) ##
     nb_lieux: dict = field(default_factory=lambda: {'foyer': 200, 'ecole': 4, 'travail': 6, 'commerces': 1})
@@ -156,7 +158,9 @@ class ParametresSIR :
 
         if any(v < 0 for v in self.proportions_ages.values()) or set(self.proportions_ages) != {"enfant", "adulte", "vieux"}:
             raise ValueError("Proportions d’âges invalides.")
-        if any(v < 0 for v in self.facteurs_ages.values()):
+        if any(v < 0 for v in self.facteurs_transmission_ages.values()):
+            raise ValueError("Les facteurs d’âges doivent être positifs.")
+        if any(v < 0 for v in self.facteurs_mortalite_ages.values()):
             raise ValueError("Les facteurs d’âges doivent être positifs.")
         if abs(sum(self.proportions_ages.values()) - 1) > 1e-9:
             raise ValueError("La somme des proportions d'âges doit valoir 1.")
@@ -171,7 +175,7 @@ class ParametresSIR :
         self.taux_guerison = self.taux_retablissement
 
         # Taux de mortalité mu
-        probabilite_mortalite = min(1-self.taux_retablissement, 0.02)
+        probabilite_mortalite =  0.0025
         self.taux_mortalite = (probabilite_mortalite / (1 - probabilite_mortalite)* self.taux_guerison)
 
         # Taux de transmission : β = R0 × (γ+mu)

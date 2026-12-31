@@ -192,7 +192,7 @@ def main():
     args = parser.parse_args()
     if args.population < 1 or args.jours < 1:
         parser.error("La population et le nombre de jours doivent être positifs.")
-    p = ParametresSIR(population=args.population, infectes_initiaux=min(100, args.population),
+    p = ParametresSIR(population=args.population, infectes_initiaux=min(20, args.population),
                       proportion_masques=args.masques, proba_isolement=args.isolement,
                       fermeture_ecoles=args.fermeture_ecoles)
     base = construire_modele(p, args.graine)
