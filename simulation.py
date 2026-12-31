@@ -70,7 +70,7 @@ class Simulation:
             self.historique['S'],
             self.historique['R'],
             self.historique['D'],
-            colors=['red', "#fb9701", "#fdd90b", 'green', 'grey'],
+            colors=['red', "#fb9701", "#fdd90b", 'green', 'black'],
             labels=['Infectieux', 'Exposé', 'Sensible', 'Rétabli', 'Mort']
         )
         axs.set_xlabel('Temps en jour')

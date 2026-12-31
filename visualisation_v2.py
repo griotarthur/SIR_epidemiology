@@ -11,7 +11,7 @@ from modele_sir import ModeleSIR, construire_modele
 from parametres import ParametresSIR
 
 # COULEURS = {"S": "#43b5a0", "E": "#e9a23b", "I": "#e45b62", "R": "#638fe0", "D": "grey"}
-COULEURS = {"S": "#fdd90b", "E":"#fb9701", "I": "red", "R": "green", "D": "grey"}
+COULEURS = {"S": "#fdd90b", "E":"#fb9701", "I": "red", "R": "green", "D": "black"}
 NOMS = {"S": "Susceptibles", "E": "Exposés", "I": "Infectieux", "R": "Rétablis", "D": "Mort"}
 # x, y, largeur, hauteur dans la carte schématique.
 ZONES = {
