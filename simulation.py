@@ -62,8 +62,8 @@ class Simulation:
         """
 
         import matplotlib.pyplot as plt
-        fig, axs = plt.subplots()
-        axs.stackplot(
+        fig, axs = plt.subplots(nrows=2)
+        axs[0].stackplot(
             [i * self.modele.parametres.pas_temps for i in range(len(self.historique['S']))],
             self.historique['I'],
             self.historique['E'],
@@ -73,10 +73,24 @@ class Simulation:
             colors=['red', "#fb9701", "#fdd90b", 'green', 'black'],
             labels=['Infectieux', 'Exposé', 'Sensible', 'Rétabli', 'Mort']
         )
-        axs.set_xlabel('Temps en jour')
-        axs.set_ylabel("Nombre d'individus")
-        axs.set_title("Évolution de l'épidémie - Modèle SEIR")
-        axs.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+        axs[0].set_xlabel('Temps en jour')
+        axs[0].set_ylabel("Nombre d'individus")
+        axs[0].set_title("Évolution de l'épidémie - Modèle SEIR")
+        axs[0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
+        axs[1].stackplot(
+            [i * self.modele.parametres.pas_temps for i in range(len(self.historique['S']))],
+            self.historique['I'],
+            self.historique['E'],
+            self.historique['D'],
+            colors=['red', "#fb9701", 'black'],
+            labels=['Infectieux', 'Exposé', 'Mort']
+        )
+        axs[1].set_xlabel('Temps en jour')
+        axs[1].set_ylabel("Nombre d'individus")
+        axs[1].set_title("Évolution de l'épidémie - zoom sur individus affectés")
+        axs[1].legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
         plt.tight_layout()
         if output is not None:
             fig.savefig(output, dpi=300)
