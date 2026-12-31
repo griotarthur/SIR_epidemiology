@@ -10,7 +10,8 @@ from matplotlib.widgets import Button, Slider
 from modele_sir import ModeleSIR, construire_modele
 from parametres import ParametresSIR
 
-COULEURS = {"S": "#43b5a0", "E": "#e9a23b", "I": "#e45b62", "R": "#638fe0", "D": "grey"}
+# COULEURS = {"S": "#43b5a0", "E": "#e9a23b", "I": "#e45b62", "R": "#638fe0", "D": "grey"}
+COULEURS = {"S": "#fdd90b", "E":"#fb9701", "I": "red", "R": "green", "D": "grey"}
 NOMS = {"S": "Susceptibles", "E": "Exposés", "I": "Infectieux", "R": "Rétablis", "D": "Mort"}
 # x, y, largeur, hauteur dans la carte schématique.
 ZONES = {
@@ -98,7 +99,7 @@ def creer_tableau_de_bord(modele):
         cw, ch = cellules[lieu]
         carte.add_patch(Rectangle((cx - cw / 2, cy - ch / 2), cw, ch,
                                   fill=False, edgecolor="#d5dde3", linewidth=0.5, zorder=1))
-    points = carte.scatter([], [], s=22, zorder=3,alpha=0.7)
+    points = carte.scatter([], [], s=22, zorder=3,alpha=0.8)
     courbes.set(title="Effectifs au cours du temps", xlabel="Temps (jours)",
                 ylabel="Nombre d'individus", xlim=(0, max(1, heures[-1] / 24)),
                 ylim=(0, max(1, len(modele.individus))))
@@ -182,7 +183,7 @@ def creer_tableau_de_bord(modele):
 
 def main():
     parser = argparse.ArgumentParser(description="Tableau de bord animé SEIR")
-    parser.add_argument("--population", type=int, default=100)
+    parser.add_argument("--population", type=int, default=1200)
     parser.add_argument("--jours", type=int, default=90)
     parser.add_argument("--graine", type=int, default=42)
     parser.add_argument("--masques", type=float, default=0.0)
