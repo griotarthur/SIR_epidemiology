@@ -10,11 +10,11 @@ import pytest
 def test_defaut():
     """Teste si la classe est correctement initialisée avec les valeurs par défaut"""
     ex1 = parametres.ParametresSIR()
-    assert ex1.population == 100
-    assert ex1.infectes_initiaux == 10
+    assert ex1.population == 1200
+    assert ex1.infectes_initiaux == 20
     assert ex1.retablis_initiaux == 0
     assert ex1.exposes_initiaux == 0
-    assert ex1.succeptibles_initiaux == 90
+    assert ex1.succeptibles_initiaux == 1180
 
 # Teste les effectifs initiaux
 
@@ -47,7 +47,7 @@ def test_exposes_initiaux():
 def test_calcul_susceptibles_initiaux():
     """Teste si l'attribut susceptibles_initiaux est correctement initialisé"""
     ex1 = parametres.ParametresSIR()
-    assert ex1.succeptibles_initiaux == 90
+    assert ex1.succeptibles_initiaux == 1180
 
 def test_conditions_incompatibles():
     """Teste si la classe renvoit bien une erreur lorsque le nombre d'infectés et de rétablis est incompatible avec la population initiale"""
@@ -133,7 +133,8 @@ def test_taux_retablissement():
 def test_taux_transmission():
     """Teste si le calcul du taux de transmission est correct"""
     ex1 = parametres.ParametresSIR(population=100,infectes_initiaux=10,retablis_initiaux=0)
-    assert ex1.taux_transmission == 1.3/6
+    calcul_transmission = 1.7*0.1670843776
+    assert round(ex1.taux_transmission,4) == round(calcul_transmission,4)
 
 def test_taux_incubation():
     """Teste si le calcul du taux d'incubation est correct"""
@@ -183,20 +184,22 @@ def test_proportions_ages_negatives():
 # Tests des facteurs d'âge
 
 def test_facteurs_ages_defaut():
-    """Teste la structure de l'attribut facteurs_ages et si les valeurs associées à chaque clé de l'attribut ponderations_age ont bien une valeur de 1 par défaut"""
+    """Teste la structure de l'attribut facteurs_transmission_ages et si les valeurs associées à chaque clé de l'attribut ponderations_age ont bien une valeur de 1 par défaut"""
     ex1 = parametres.ParametresSIR()
-    assert isinstance(ex1.facteurs_ages,dict)
-    assert set(ex1.facteurs_ages.keys()) == {"enfant","adulte","vieux"}
+    assert isinstance(ex1.facteurs_transmission_ages,dict)
+    assert set(ex1.facteurs_transmission_ages.keys()) == {"enfant","adulte","vieux"}
     
-    for value in ex1.facteurs_ages.values():
+    for value in ex1.facteurs_transmission_ages.values():
         assert isinstance(value, float)
-        assert value == 1.0
+    assert ex1.facteurs_transmission_ages["enfant"] == 1.4
+    assert ex1.facteurs_transmission_ages["adulte"] == 1.0
+    assert ex1.facteurs_transmission_ages["vieux"] == 1.2
 
 
 def test_facteurs_ages_negatif():
     """Teste si une erreur est bien retournée lorsqu'un coefficient est négatif."""
     with pytest.raises(ValueError, match = "Les facteurs d’âges doivent être positifs."):
-        parametres.ParametresSIR(facteurs_ages={"enfant":1.0, "adulte":-2.0, "vieux":1.0})
+        parametres.ParametresSIR(facteurs_transmission_ages={"enfant":1.0, "adulte":-2.0, "vieux":1.0})
 
 # Tests des lieux
 
@@ -205,7 +208,7 @@ def test_nb_lieux_defaut():
     ex1 = parametres.ParametresSIR()
 
     assert isinstance(ex1.nb_lieux, dict)
-    assert ex1.nb_lieux == {"foyer":40, "ecole":1,"travail":1,"commerces":1}
+    assert ex1.nb_lieux == {"foyer":200, "ecole":4,"travail":6,"commerces":1}
 
 def test_nb_lieux_invalide():
     """Teste si une erreur est bien retournée lorsque la valeur de l'attribut nb_lieux est invalide."""
@@ -282,32 +285,32 @@ def test_defaut():
     """Teste si la valeur des attributs correspond bien aux valeurs par défaut"""
     parametres1 = parametres.ParametresSIR()
     population1 = parametres.PopulationInitiale(parametres1)
-    assert population1.population == 100
-    assert population1.infectes_initiaux == 10
+    assert population1.population == 1200
+    assert population1.infectes_initiaux == 20
     assert population1.retablis_initiaux == 0
     assert population1.exposes_initiaux == 0
-    assert population1.nb_susceptibles_initiaux == 90
+    assert population1.nb_susceptibles_initiaux == 1180
 
     assert isinstance(population1.effectifs_ages, dict)
 
 # Modification des paramètres
 def test_modification_infectes():
     """Teste la modification de l'attribut infectes_initiaux"""
-    population1 = parametres.PopulationInitiale(parametres.ParametresSIR(),infectes_initiaux=20)
-    assert population1.infectes_initiaux == 20
-    assert population1.nb_susceptibles_initiaux == 80
+    population1 = parametres.PopulationInitiale(parametres.ParametresSIR(),infectes_initiaux=50)
+    assert population1.infectes_initiaux == 50
+    assert population1.nb_susceptibles_initiaux == 1150
 
 def test_modification_retablis():
     """Teste la modification de l'attribut retablis_initiaux"""
     population1 = parametres.PopulationInitiale(parametres.ParametresSIR(),retablis_initiaux=5)
     assert population1.retablis_initiaux == 5
-    assert population1.nb_susceptibles_initiaux == 85
+    assert population1.nb_susceptibles_initiaux == 1175
 
 def test_modification_exposes():
     """Teste la modification de l'attribut exposes_initiaux"""
     population1 = parametres.PopulationInitiale(parametres.ParametresSIR(exposes_initiaux=5))
     assert population1.exposes_initiaux == 5
-    assert population1.nb_susceptibles_initiaux == 85
+    assert population1.nb_susceptibles_initiaux == 1175
 
 # Vérification des erreurs
 
@@ -324,7 +327,7 @@ def test_retablis_negatif():
 def test_effectif_incompatible():
     """Teste si une erreur est bien retournée lorsque la valeur de l'attribut infectes_initiaux et de retablis_initiaux dépassent l'effectif total"""
     with pytest.raises(ValueError, match = "Les effectifs dépassent la population."):
-        parametres.PopulationInitiale(parametres.ParametresSIR(),infectes_initiaux=80,retablis_initiaux=30)
+        parametres.PopulationInitiale(parametres.ParametresSIR(),infectes_initiaux=1180,retablis_initiaux=100)
 
 def test_infectes_integers():
     """Teste si une erreur est bien retournée lorsque la valeur attribuée à l'attribut infectes_initiaux n'est pas un entier"""
@@ -341,7 +344,7 @@ def test_calcul_susceptibles():
     """Teste si le calcul du nombre d'individu susceptible est correct"""
     parametres1 = parametres.ParametresSIR()
     population1 = parametres.PopulationInitiale(parametres1,infectes_initiaux=20, retablis_initiaux=20)
-    assert population1.nb_susceptibles_initiaux == 60
+    assert population1.nb_susceptibles_initiaux == 1160
 
 # Vérifier que population est égale à infectés, retablis et susceptibles
 def test_population_compatible():
@@ -356,7 +359,7 @@ def test_population_compatible():
 def test_effectifs_age():
     """Teste si les effectifs d'age par défaut sont corrects"""
     population1=parametres.PopulationInitiale(parametres.ParametresSIR())
-    assert population1.effectifs_ages == {"enfant":20,"adulte":60,"vieux":20}
+    assert population1.effectifs_ages == {"enfant":240,"adulte":720,"vieux":240}
 
 def test_somme_effectifs_ages():
     """Teste si la somme des effectifs d'age correspond bien à l'effectif de la population"""
