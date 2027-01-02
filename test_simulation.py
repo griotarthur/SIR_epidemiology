@@ -15,8 +15,8 @@ def test_initialisation():
     liste_individu = ([individu.Individu(i,"I") for i in range(parametre1.infectes_initiaux)] + [individu.Individu(i,"S") for i in range(parametre1.infectes_initiaux,parametre1.succeptibles_initiaux+parametre1.infectes_initiaux)])
     modele1 = modele_sir.ModeleSIR(liste_individu, parametre1)
     simulation1= simulation.Simulation(modele1)
-    assert simulation1.population_totale == 100
-    assert simulation1.historique == {"S":[parametre1.succeptibles_initiaux],"I" : [parametre1.infectes_initiaux], "R":[parametre1.retablis_initiaux]}
+    assert simulation1.population_totale == 1200
+    assert simulation1.historique == {"S":[parametre1.succeptibles_initiaux],"E":[parametre1.exposes_initiaux],"I" : [parametre1.infectes_initiaux], "R":[parametre1.retablis_initiaux],"D":[0]}
 
 # Tests de la méthode enregister_etat()
 
@@ -37,7 +37,7 @@ def test_population():
     modele1 = modele_sir.ModeleSIR(liste_individu, parametre1)
     simulation1= simulation.Simulation(modele1)
     simulation1.lancer_simulation(15)
-    total = simulation1.historique["S"][15] + simulation1.historique["I"][15] + simulation1.historique["R"][15]
+    total = simulation1.historique["S"][15] + simulation1.historique["E"][15] + simulation1.historique["I"][15] + simulation1.historique["R"][15] + simulation1.historique["D"][15]
     assert total == simulation1.population_totale
 
 
@@ -60,9 +60,11 @@ def test_simulation_0_etape():
     modele1 = modele_sir.ModeleSIR(liste_individu, parametre1)
     simulation1= simulation.Simulation(modele1)
     historique1 = simulation1.lancer_simulation(0)
-    assert historique1["S"] == [90]
+    assert historique1["S"] == [1180]
     assert historique1["R"] == [0]
-    assert historique1["I"] == [10]
+    assert historique1["I"] == [20]
+    assert historique1["E"] == [0]
+    assert historique1["D"] == [0]
 
 def test_simulation_1_etape():
     """Teste la méthode lancer_simulation avec 1 étape"""
@@ -74,6 +76,8 @@ def test_simulation_1_etape():
     assert len(historique1["S"]) == 2
     assert len(historique1["R"]) == 2
     assert len(historique1["I"]) == 2
+    assert len(historique1["E"]) == 2
+    assert len(historique1["D"]) == 2
 
 def test_simulation_10_etape():
     """Teste la méthode lancer_simulation avec 10 étapes"""
@@ -85,3 +89,5 @@ def test_simulation_10_etape():
     assert len(historique1["S"]) == 11
     assert len(historique1["R"]) == 11
     assert len(historique1["I"]) == 11
+    assert len(historique1["E"]) == 11
+    assert len(historique1["D"]) == 11
