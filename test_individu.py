@@ -23,7 +23,7 @@ def test_getter():
     assert ex1.get_localisations() == {"journee":"travail", "soir":"maison"}
     assert ex1.get_mask() == True
     assert ex1.get_id_localisations("travail") == 12
-    assert ex1.get_changement_autorise() == {'S':'E', 'E':'I','I':'R','R':'S'}
+    assert ex1.get_changement_autorise() == {'S':'E', 'E':'I','I':['D', 'R'],'R':'S'}
 
 def test_setter():
     """Teste si les mutateurs fonctionnent"""
@@ -86,7 +86,7 @@ def test_age_invalide():
 def test_changement_etat_autorise():
     """Teste si la méthode change_etat fonctionne"""
     ex1 = Individu(18,"S","adulte",{"journee": "travail", "soir": "maison"})
-
+    ex2 = Individu(18,"I","adulte",{"journee": "travail", "soir": "maison"})
     # S -> E
     ex1.change_etat("E")
     assert ex1.get_etat() == "E"
@@ -103,32 +103,43 @@ def test_changement_etat_autorise():
     ex1.change_etat("S")
     assert ex1.get_etat() == "S"
 
+    # I -> D
+    ex2.change_etat("D")
+    assert ex2.get_etat() == "D"
+
+
 
 def test_changement_etat_non_autorise():
     """Teste si la méthode change_etat retourne bien une erreur lorsque le changement n'est pas autorisé"""
     ex1 = Individu(18,"S","adulte",{"journee": "travail", "soir": "maison"})
-    with pytest.raises(ValueError, match = "Changement d'etat non autorise: S -> E -> I -> R -> S."):
+    with pytest.raises(ValueError, match = "Changement d'etat de S vers R non autorise: S -> E -> I -> R -> S."):
         ex1.change_etat("R")
 
     # E -> S : refusé
     ex2 = Individu(18,"E","adulte",{"journee": "travail", "soir": "maison"})
-    with pytest.raises(ValueError, match = "Changement d'etat non autorise: S -> E -> I -> R -> S."):
+    with pytest.raises(ValueError, match = "Changement d'etat de E vers S non autorise: S -> E -> I -> R -> S."):
         ex2.change_etat("S")
 
     # E -> R : refusé
     ex3 = Individu(18,"E","adulte",{"journee": "travail", "soir": "maison"})
-    with pytest.raises(ValueError, match = "Changement d'etat non autorise: S -> E -> I -> R -> S."):
+    with pytest.raises(ValueError, match = "Changement d'etat de E vers R non autorise: S -> E -> I -> R -> S."):
         ex3.change_etat("R")
 
     # I -> E : refusé
     ex4 = Individu(18,"I","adulte",{"journee": "travail", "soir": "maison"})
-    with pytest.raises(ValueError, match = "Changement d'etat non autorise: S -> E -> I -> R -> S."):
+    with pytest.raises(ValueError, match = "Changement d'etat de I vers E non autorise: S -> E -> I -> R -> S."):
         ex4.change_etat("E")
 
     # R -> E : refusé
     ex5 = Individu(18,"R","adulte",{"journee": "travail", "soir": "maison"})
-    with pytest.raises(ValueError, match = "Changement d'etat non autorise: S -> E -> I -> R -> S."):
+    with pytest.raises(ValueError, match = "Changement d'etat de R vers E non autorise: S -> E -> I -> R -> S."):
         ex5.change_etat("E")
+
+    # R -> D : refusé
+        ex5 = Individu(18,"R","adulte",{"journee": "travail", "soir": "maison"})
+        with pytest.raises(ValueError, match = "Changement d'etat de R vers D non autorise: S -> E -> I -> R -> S."):
+            ex5.change_etat("D")
+
 
 def test_etat_invalide():
     """Teste si la méthode retourne bien une erreur lorsque l'état est invalide"""
@@ -139,22 +150,28 @@ def test_etat_invalide():
 # Tests sur les mesures de préventions
 
 def test_vaccination():
-    """Teste si la méthode immunize fonctionne"""
+    """Teste si la méthode immunize permet le passage à l'état R seulement si l'individu est infecté"""
     ex1 = Individu(18,"S","adulte",{"journee": "travail", "soir": "maison"})
-    ex1.immunize()
+    ex1.immunize(filtre={"adulte":1.0})
     assert ex1.get_etat() == "R"
 
     ex2 = Individu(18,"R","adulte",{"journee": "travail", "soir": "maison"})
-    ex2.immunize()
+    ex2.immunize(filtre={"adulte":1.0})
     assert ex2.get_etat() == "R"
 
     ex3 = Individu(18,"I","adulte",{"journee": "travail", "soir": "maison"})
-    ex3.immunize()
-    assert ex3.get_etat() == "R"
+    ex3.immunize(filtre={"adulte":1.0})
+    assert ex3.get_etat() == "I"
 
     ex4 = Individu(18,"E","adulte",{"journee": "travail", "soir": "maison"})
-    ex4.immunize()
-    assert ex4.get_etat() == "R"
+    ex4.immunize(filtre={"adulte":1.0})
+    assert ex4.get_etat() == "E"
+
+def test_vaccination_age_non_decrit():
+    """Teste si la méthode immunize ne passe pas de I à R si l'age n'est pas décrit"""
+    ex1 = Individu(18,"I","enfant",{"journee": "travail", "soir": "maison"})
+    ex1.immunize(filtre={"adulte":1.0})
+    assert ex1.get_etat() == "I"
 
 def test_quarantaine_defaut():
     """Teste si la méthode quarantaine avec les valeurs par défaut fonctionne"""
